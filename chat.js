@@ -67,6 +67,13 @@ function options(){
  }
  $('download').onclick=()=>{$('basic').click();downloadAI()}
 }
+function directAnswer(t){
+ const query=t.trim().toLowerCase().replace(/[?.!]+$/,'')
+ const place=query.match(/^(?:what(?: is|.s) |tell me )?(?:the )?capital (?:city )?of (?:the )?([a-z ]+)$/)?.[1]
+ const capitals={japan:'Tokyo',india:'New Delhi',karnataka:'Bengaluru',france:'Paris',italy:'Rome',china:'Beijing',australia:'Canberra',germany:'Berlin',canada:'Ottawa',usa:'Washington, D.C.',uk:'London','united kingdom':'London','united states':'Washington, D.C.',brazil:'Brasília',spain:'Madrid',nepal:'Kathmandu',bangladesh:'Dhaka',pakistan:'Islamabad',russia:'Moscow',egypt:'Cairo','south korea':'Seoul'}
+ if(place&&Object.hasOwn(capitals,place))return capitals[place]
+ if(/^(?:what(?:'s| is) |calculate )?-?\d+(?:\.\d+)?\s*([+*x/÷-])\s*(-?\d+(?:\.\d+)?)$/.test(query))return basicReply(query)
+}
 const instruction='You are SayListen. Reply to the latest message in the user’s language. Answer direct questions accurately and admit uncertainty. For personal disclosures, reflect specific feelings gently without assuming details. Offer advice only when asked. No diagnoses, platitudes or pretend human experiences. Avoid repeating yourself. Use 1–4 short natural sentences.'
 function downloadAI(){
  label('Loading AI…')
@@ -101,6 +108,8 @@ function basicReply(raw){
  if(/how are you/.test(t))return 'I don’t have feelings of my own, but I’m here with you. How are you doing?'
  if(/just (want|need) to vent|no advice|don.t give me advice/.test(t))return 'Of course. I’ll leave the advice out. You can say it however it comes.'
  if(/what (did i (say|ask)|was my last message)/.test(t))return prev?'Your previous message was “'+prev+'”':'This is the first message I can see.'
+ if(/i (?:just )?(?:feel|am|'m) (?:so |really )?(?:confused|lost|stuck)/.test(t))return 'It sounds like you’re unsure where to go from here. What feels most tangled right now?'
+ if(/miss (my|him|her|them)|homesick/.test(t))return 'Missing someone can show up in the smallest moments. What reminded you of them today?'
  if(/^(thank|thanks|ty\b)/.test(t))return 'You’re welcome. I’m glad you shared that with me.'
  if(/(happy|excited).*(sad|nervous|scared|anxious)|(sad|nervous|scared|anxious).*\b(happy|excited)/.test(t))return 'It sounds like you’re holding two feelings at once. There’s room for both here.'
  if(/what should i do|any advice|how (do|can) i (cope|calm|feel better)|give me advice/.test(t)){
@@ -137,6 +146,8 @@ async function send(){
  $('status').textContent='Thinking…'
  const messages=historyList.slice(-8).map(m=>({...m,content:m.content.slice(-1200)}))
  while(messages[0]?.role==='assistant')messages.shift()
+ const direct=directAnswer(t)
+ if(direct){finishJob();add(direct);return}
  if(ready&&worker){worker.postMessage({id,messages,instruction});timer=setTimeout(()=>fail(worker),90000);return}
  if(engine==='Browser AI'){
   try{
@@ -167,7 +178,7 @@ $('more').onclick=()=>{
 document.onvisibilitychange=()=>{if(document.hidden)pauseMic()}
 window.onpagehide=()=>{reset();modal.close()}
 pauseMic();finishJob()
-if(window.LanguageModel)LanguageModel.availability().then(a=>{if(a==='available'&&!worker&&!historyList.length)label('Browser AI')}).catch(()=>{})
+if(window.LanguageModel?.availability)LanguageModel.availability().then(a=>{if(a==='available'&&!worker&&!historyList.length)label('Browser AI')}).catch(()=>{})
 if(window.visualViewport){
  const fit=()=>{
   if(visualViewport.scale!==1)return
