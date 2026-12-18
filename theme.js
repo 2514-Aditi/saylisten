@@ -19,11 +19,3 @@ try{prefs=JSON.parse(localStorage.getItem('saylisten.theme'))}catch{}
 paint(...(prefs||['purple',matchMedia('(prefers-color-scheme:dark)').matches?'yes':'no']))
 $('palette').onclick=()=>paint(root.color==='sun'?'purple':'sun',root.night)
 $('night').onclick=()=>paint(root.color,root.night==='yes'?'no':'yes')
-function mode(type){
- pauseMic()
- $('msg').form.hidden=!type
- $('mic').hidden=type
- $('switch').textContent=type?'Switch to voice':'Type instead'
- $('switch').onclick=()=>{if(type)voice();else mode(true)}
- if(type)$('msg').focus()
-}

@@ -5,8 +5,7 @@ function problem(message){
 }
 function voice(){
  if(rec){pauseMic();return}
- if(!$('mic'))start(false)
- mode(false)
+ clearTimeout(timer)
  if(!window.isSecureContext)return problem('Open the HTTPS site or localhost to use your microphone.')
  if((document.permissionsPolicy||document.featurePolicy)?.allowsFeature?.('microphone')===false){
   problem('This page blocks microphone access. Open SayListen directly in a new tab.')
@@ -19,13 +18,13 @@ function voice(){
  }
  const R=window.SpeechRecognition||window.webkitSpeechRecognition
  if(!consent){
-  popup('<h2>Ready to talk?</h2><p>Listen only shows sound levels on this device. No recording or transcript. Tap Pause at any time.</p><button class="primary big" id=local>Listen only</button>'+(R?'<small>For captions, your browser may send audio to its speech service.</small><button class=big id=caption>Talk with captions</button>':'')+'<button class=big onclick="modal.close();mode(true)">Type instead</button>')
+  popup('<h2>Ready to talk?</h2><p>Listen only detects sound levels on this device and gives no answers. No recording or transcript. Tap Pause at any time.</p><button class="primary big" id=local>Listen only</button>'+(R?'<small>To dictate a message for a reply, your browser may send audio to its speech service.</small><button class=big id=caption>Talk with captions</button>':'')+'<button class=big onclick="modal.close();msg.focus()">Type instead</button>')
   const choose=value=>{modal.close();consent=true;captions=value;voice()}
   $('local').onclick=()=>choose(false)
-  if(R)$('caption').onclick=()=>choose(true)
+  if(R)modal.querySelector('h2').after($('caption'));if(R)$('caption').onclick=()=>choose(true)
   return
  }
- $('mic').innerHTML='Ⅱ Pause'
+ $('mic').innerHTML='Ⅱ';$('mic').setAttribute('aria-label','Pause microphone')
  $('mic').classList.add('on')
  $('status').textContent='Allow microphone access if prompted…'
  if(!captions||!R)return listenLocal()
@@ -37,8 +36,8 @@ function voice(){
  }
  try{
   r=new R();rec=r;r.continuous=true;r.lang=navigator.language||'en-US'
-  r.onstart=()=>{if(rec===r)$('status').textContent='Listening with captions…'}
-  r.onresult=e=>{if(rec===r)for(let j=e.resultIndex;j<e.results.length;j++)if(e.results[j].isFinal)say(e.results[j][0].transcript)}
+  r.onstart=()=>{if(rec===r)$('status').textContent='Listening · Pause to review, then send'}
+  r.onresult=e=>{if(rec===r)for(let j=e.resultIndex;j<e.results.length;j++)if(e.results[j].isFinal)dictate(e.results[j][0].transcript)}
   r.onspeechstart=()=>{if(rec===r)clearTimeout(timer)}
   r.onerror=e=>fallback(({network:'Couldn’t reach the caption service.','no-speech':'No speech detected.','not-allowed':'Speech permission denied. Check site permissions.','audio-capture':'No microphone input available.'})[e.error]||'Captions unavailable ('+e.error+').')
   r.onend=()=>fallback('The browser ended captions.')
@@ -78,7 +77,7 @@ async function listenLocal(){
    if(volume>.025){last=now;heard=true}
    if(heard&&now-last>3500){
     heard=false
-    if(!quiet)add(['I’m here.','Take your time.','I’m still here.'][n++%3])
+    if(!quiet)$('status').textContent='I’m here · Sound levels only'
    }
    frame=requestAnimationFrame(update)
   }
