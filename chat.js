@@ -1,20 +1,8 @@
 const msg=$('msg'),main=document.querySelector('main'),historyList=[]
 let engine='Basic replies',worker,job=0,busy=false,ready=false,session
-function pauseMic(){
- const r=rec;rec=null
- try{r?.abort()}catch{}
- $('mic').innerHTML=icon('mic')
- $('mic').classList.remove('on')
- $('mic').setAttribute('aria-label','Speak')
- $('status').textContent=''
-}
 function resize(){
  msg.style.height='auto';msg.style.height=msg.scrollHeight+'px'
- $('send').disabled=!busy&&!msg.value.trim()
-}
-function dictate(t){
- msg.value=[msg.value.trimEnd(),t.trim()].filter(Boolean).join(' ').slice(0,4000)
- resize();msg.scrollTop=msg.scrollHeight
+ $('send').disabled=!!rec||(!busy&&!msg.value.trim())
 }
 function add(t,me=false){
  $('welcome').hidden=true
@@ -40,7 +28,7 @@ function cancel(){
  finishJob()
 }
 function reset(){
- pauseMic();cancel();setQuiet(false);historyList.length=0
+ voiceDraft=false;pauseMic();cancel();setQuiet(false);historyList.length=0
  $('log').replaceChildren();msg.value='';resize();$('welcome').hidden=false;consent=false
  if(audio)$('sound').click()
 }
@@ -133,9 +121,10 @@ function basicReply(raw){
  return choose('I’m listening. What part of that matters most to you?','Take your time. You can keep going if you’d like.')
 }
 async function send(){
+ if(rec)return
  if(busy){cancel();return}
  let t=msg.value.trim();if(!t)return
- pauseMic();msg.value='';resize();add(t,true)
+ voiceDraft=false;pauseMic();msg.value='';resize();add(t,true)
  if(urgent(t)){add('I’m glad you told me. Are you in immediate danger or have you already taken something or hurt yourself? If so, call local emergency services now or go to the nearest emergency department. If you can, move away from anything you could use to hurt yourself and ask someone you trust to stay with you.');return}
  if(/^(please )?(just listen|don.t (respond|reply)|stay silent)[.! ]*$/i.test(t)){setQuiet(true);return}
  if(/^(please )?(reply|respond|answer me|talk to me|resume replies|can you reply|can you answer)\b/i.test(t))setQuiet(false)
@@ -162,8 +151,8 @@ async function send(){
  timer=setTimeout(()=>{if(job===id){finishJob();add(basicReply(t))}},420)
 }
 $('composer').onsubmit=e=>{e.preventDefault();send()}
-msg.oninput=resize
-msg.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!busy)send()}}
+msg.oninput=()=>{if(!msg.value.trim())voiceDraft=false;micLabel();resize()}
+msg.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&!e.shiftKey&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(!busy&&!rec&&!voiceDraft)send()}}
 $('mic').onclick=()=>{if(busy)cancel();voice()}
 $('clear').onclick=askClear
 $('quiet').onclick=()=>setQuiet(!quiet)
@@ -175,7 +164,7 @@ $('more').onclick=()=>{
  $('changeVoice').onclick=()=>{consent=false;modal.close();voice()}
  $('changeAI').onclick=settings;$('restart').onclick=askClear
 }
-document.onvisibilitychange=()=>{if(document.hidden)pauseMic()}
+document.onvisibilitychange=()=>{if(document.hidden&&rec)pauseMic()}
 window.onpagehide=()=>{reset();modal.close()}
 pauseMic();finishJob()
 if(window.LanguageModel?.availability)LanguageModel.availability().then(a=>{if(a==='available'&&!worker&&!historyList.length)label('Browser AI')}).catch(()=>{})

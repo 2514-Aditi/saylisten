@@ -54,3 +54,21 @@ dialog button{margin:8px auto}dialog{max-height:88dvh}
 #send:disabled{opacity:.65}
 #mic.on:hover{background:#a24160}
 @media(max-width:540px){body{height:var(--usable,100dvh)}textarea{font-size:16px}#log div{max-width:94%}}
+#composer{padding:15px 14px 12px}
+#composer textarea{padding-bottom:8px}
+#mic{background:var(--accent);color:var(--btn);height:52px;min-width:108px;padding:0 18px;font-size:16px;gap:8px;box-shadow:0 4px 15px #60439632}
+#mic svg{width:24px;height:24px}
+#mic:hover{filter:brightness(.95)}
+#mic.on{background:#a43e61;color:#fff}
+#send{width:44px;height:44px;box-shadow:none}
+#send:disabled{background:var(--bubble);color:var(--sub);opacity:.7}
+#recording{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:4px 7px;background:var(--bubble);border-radius:18px}
+#clock{font:600 14px system-ui;font-variant-numeric:tabular-nums;padding-left:7px}
+#wave{flex:1;min-width:0;height:44px;color:var(--ink)}
+#done{font-size:14px;padding:9px 12px;background:var(--panel)}
+#engine{max-width:34%;line-height:1.2}
+#status{overflow-wrap:anywhere}
+#status button{margin:6px auto;padding:8px 14px}
+#msg[readonly]{opacity:1}
+@media(max-width:440px){#composer{padding:12px 9px 8px}#mic{min-width:96px;height:48px;padding:0 12px;font-size:15px;gap:5px}#engine{font-size:12px;padding:0 3px}#more{min-width:34px}.bar{gap:5px}}
+@media(max-width:355px){#mic{min-width:83px;padding:0 8px;font-size:14px}#engine{max-width:28%}.bar{gap:3px}#composer{padding-inline:6px}}

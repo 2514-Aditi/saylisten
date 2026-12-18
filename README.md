@@ -2,7 +2,7 @@
 
 Just SAY. It LISTENS.
 
-A full-screen chat with one composer for text and voice. Choose Talk with captions to dictate, review the draft and send. Listen only shows sound levels without transcription. Just listen silences regular replies.
+A full-screen chat with one composer for text and voice. Tap Talk and choose live text or on-device English dictation. Pause or Done leaves an editable draft. Resume appends to the draft. Only the arrow sends dictated messages. Dictation takes are limited to two minutes. Optional on-device speech transcription downloads Whisper Tiny English from Hugging Face on first use. Listen only shows sound levels without transcription. Just listen silences regular replies.
 
 ## Replies
 
