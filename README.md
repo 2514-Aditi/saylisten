@@ -1,17 +1,10 @@
 # SayListen
-
 Just SAY. It LISTENS.
 
-A full-screen chat with one composer for text and voice. Tap Talk and choose live text or on-device English dictation. Pause or Done leaves an editable draft. Resume appends to the draft. Only the arrow sends dictated messages. Dictation takes are limited to two minutes. Optional on-device speech transcription downloads Whisper Tiny English from Hugging Face on first use. Listen only shows sound levels without transcription. Just listen silences regular replies.
+Just listen starts a silent transcript. Reply to me responds to the next message sent. Both modes use one editable draft. Tap Talk, speak, pause or tap Done, then edit and send. Resume adds words. Clear chat removes the conversation and returns to silent mode.
 
-## Replies
+Browser dictation may process speech online. English Whisper Tiny runs locally as a fallback (about 40 MB). Voice takes are limited to two minutes. No chat history is saved by the app. Themes and model downloads may be cached.
 
-Basic replies match common feelings and simple questions locally. Browser AI uses the built-in LanguageModel API where available. The optional Local AI download runs Qwen2.5-0.5B-Instruct with Transformers.js in a Web Worker. Allow about 550 MB for the initial download and sufficient memory. Models can make mistakes. This is a listening companion with no emergency monitoring.
+Replies combine contextual patterns with browser AI when available or Qwen2.5-0.5B-Instruct in a worker. The latter requires a roughly 550 MB download on first use. During loading or on unsupported devices responses are rule-based. Responses can be wrong. No emergency monitoring is provided.
 
-## Privacy
-
-Conversation text lives in the tab. Clear chat removes it. Theme preferences persist and the browser may cache model files. Browser dictation may process audio online.
-
-## Run
-
-Serve this directory over HTTPS or run `python -m http.server 8000` and open http://localhost:8000. No build or API key is required.
+Serve this directory on HTTPS or use python -m http.server 8000 on localhost.

@@ -61,7 +61,7 @@ function stopForReview(){
  s.stopping=true
  $('mic').disabled=true;$('done').disabled=true
  if(!s.stream)return review(s,'Microphone cancelled.')
- if(s.mode==='listen')return review(s,'Listen only ended. No transcript was created.')
+
  if(s.mode==='local')return transcribe(s)
  $('status').textContent='Finishing your transcript…'
  s.finish=setTimeout(()=>review(s),2500)
@@ -72,12 +72,13 @@ function failed(s,code){
  const reasons={'not-allowed':'Speech permission was denied.','service-not-allowed':'Speech service blocked.',network:'The browser’s speech service is offline.','no-speech':'No speech detected.','audio-capture':'Speech recognition couldn’t access the microphone.','language-not-supported':'The speech service doesn’t support this language.'}
  if(s.words)return review(s,'Dictation stopped. Check the draft before sending.')
  if(s.chunks.length&&s.heard&&code!=='not-allowed'&&code!=='service-not-allowed'){
-  s.mode='local';s.stopping=true;transcribe(s);return
+  method=s.mode='local';s.stopping=true;transcribe(s);return
  }
  review(s,reasons[code]||'Browser dictation stopped.')
- const b=document.createElement('button');b.textContent='Try on-device dictation · ~40 MB'
- b.onclick=()=>{method='local';voice()}
- $('status').append(b)
+ if(!['audio-capture','not-allowed'].includes(code)){
+  method='local'
+  $('status').textContent+=' Tap Talk again for on-device transcription.'
+ }
 }
 function recognize(s,R){
  const r=s.r=new R()
@@ -138,18 +139,11 @@ async function voice(){
  if(rec)return stopForReview()
  if(msg.value.length>=4000){$('status').textContent='Send or shorten this draft first.';return}
  const R=window.SpeechRecognition||window.webkitSpeechRecognition
- if(!consent){
-  popup('<h2>Ready to talk?</h2><p>Speak, pause, and edit your words. Only the send arrow shares them with the chat.</p>'+(R?'<button class="primary big" id=dictation>Talk with live text</button><small>Your browser may process audio online. If it fails, SayListen can download a local speech model (~40 MB) to recover the draft.</small>':'')+'<button class="big" id=offline>On-device dictation</button><small>English transcript after pausing. First use downloads about 40 MB. Audio stays in memory for up to two minutes per take.</small><button class=big id=local>Listen only · no transcript</button><button class=big onclick="modal.close()">Cancel</button>')
-  function choose(name){method=name;consent=true;modal.close();voice()}
-  if(R)$('dictation').onclick=()=>choose('dictate')
-  $('offline').onclick=()=>choose('local')
-  $('local').onclick=()=>choose('listen')
-  return
- }
+ if(!consent){method=R?'dictate':'local';consent=true}
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){$('status').textContent='Open the HTTPS link directly in your browser to use the microphone.';return}
  if((document.permissionsPolicy||document.featurePolicy)?.allowsFeature?.('microphone')===false){$('status').textContent='This preview blocks the microphone. Open the app in its own browser tab.';return}
  const s=rec={mode:method,prefix:msg.value,words:'',bars:Array(64).fill(5),samples:new Float32Array(1024),chunks:[],length:0}
- msg.readOnly=true;msg.placeholder=method==='dictate'?'Your words will appear here…':method==='local'?'Your words will appear after pausing…':'Listening without transcription…';micLabel();resize()
+ msg.readOnly=true;msg.placeholder=method==='dictate'?'Your words will appear here…':'Your words will appear after pausing…';micLabel();resize()
  $('status').textContent='Allow microphone access to start…'
  try{
   s.ctx=new (window.AudioContext||window.webkitAudioContext)()
@@ -161,9 +155,9 @@ async function voice(){
   const src=s.ctx.createMediaStreamSource(stream)
   s.analyser=s.ctx.createAnalyser();s.analyser.fftSize=1024;src.connect(s.analyser)
   $('recording').hidden=false
-  $('status').textContent=method==='dictate'?'Listening · Pause to edit':method==='local'?'Listening · Pause to transcribe':'Listen only · No transcript'
+  $('status').textContent=method==='dictate'?'Listening · Pause to edit':'Listening · Pause to transcribe'
   wave(s)
-  if(method!=='listen'){
+  {
    capture(s,src)
    s.watch=setTimeout(stopForReview,120000)
    if(method==='dictate')recognize(s,R)

@@ -72,3 +72,12 @@ dialog button{margin:8px auto}dialog{max-height:88dvh}
 #msg[readonly]{opacity:1}
 @media(max-width:440px){#composer{padding:12px 9px 8px}#mic{min-width:96px;height:48px;padding:0 12px;font-size:15px;gap:5px}#engine{font-size:12px;padding:0 3px}#more{min-width:34px}.bar{gap:5px}}
 @media(max-width:355px){#mic{min-width:83px;padding:0 8px;font-size:14px}#engine{max-width:28%}.bar{gap:3px}#composer{padding-inline:6px}}
+nav{display:flex;flex:none;align-self:center;width:min(92%,390px);background:var(--glass);padding:5px;border-radius:32px;border:1px solid #9277b033;box-shadow:0 5px 22px #4e376512}
+nav button{flex:1;min-height:44px;font-size:15px;background:transparent;border:0;padding:10px 6px;gap:7px}
+nav button[aria-pressed=true]{background:var(--accent);color:var(--btn);box-shadow:0 3px 9px #412c5729}
+#modeHint{font-size:14px;color:var(--sub);text-align:center;padding:10px 4px 2px}
+#notice{font-size:11px;color:var(--ink);max-width:100%;width:fit-content;margin:8px auto 0;background:var(--glass);padding:4px 12px;border-radius:16px}
+#clear{padding:6px 10px;color:var(--sub);font-size:13px;margin-right:auto}
+#mic{min-width:clamp(116px,35vw,175px);margin-right:5px}
+@media(max-height:620px){#modeHint{display:none}#welcome h1{font-size:29px;margin:0}#welcome p{font-size:13px}nav button{min-height:36px;padding:6px}#friend{width:min(19svh,110px)}}
+@media(max-width:350px){#clear{padding:4px}#mic{margin-right:0}}
